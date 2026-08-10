@@ -1,28 +1,20 @@
-FROM php:8.5-cli
+FROM php:8.4-cli-alpine
 
-RUN apt-get update && apt-get install -y \
-    openssl \
-    git \
-    wget \
-    libssl-dev \
-    pkg-config \
-    libpng-dev \
-    bash \
-    libonig-dev \
-    libxml2-dev \
-    zip \
-    unzip \
-    curl \
-    libjpeg62-turbo-dev \
-    libfreetype6-dev \
-    libwebp-dev \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd xml \
-    && wget https://phpdoc.org/phpDocumentor.phar -O /usr/local/bin/phpdoc \
-    && chmod +x /usr/local/bin/phpdoc
+RUN apk add --no-cache \
+        git \
+        unzip \
+        oniguruma-dev \
+        $PHPIZE_DEPS \
+    && docker-php-ext-install -j"$(nproc)" mbstring \
+    && apk del $PHPIZE_DEPS \
+    && rm -rf /var/cache/apk/*
 
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
+ARG USER_ID=1000
+ARG GROUP_ID=1000
+RUN addgroup -g "$GROUP_ID" app \
+    && adduser -D -u "$USER_ID" -G app app
+
+USER app
 WORKDIR /data
-
-COPY . .

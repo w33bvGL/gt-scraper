@@ -1,16 +1,6 @@
 .git
 .github
+.idea
 
-node_modules
 vendor
-
-docs
-.phpdoc
-
-docker-compose.dev.yml
-docker-compose.prod.yml
-.editorconfig
-.gitignore
-LICENSE
-README.md
-SECURITY.md
+.phpunit.cache

@@ -1,23 +1,11 @@
 services:
-    phpdoc:
-        container_name: google-translate-scraper-docs
-        build: .
-        command: >
-            sh -c "phpdoc &&
-                   php -S 0.0.0.0:8080 -t /data/docs"
-        ports:
-            - "8080:8080"
-        volumes:
-            - .:/data
     app:
-        container_name: google-translate-scraper
-        build: .
-        command: >
-            sh -c "composer install &&
-                   composer test &&
-                   composer lint &&
-                   composer analyse &&
-                   tail -f /dev/null"
+        container_name: laravel-gtx-translate
+        build:
+            context: .
+            args:
+                USER_ID: ${UID:-1000}
+                GROUP_ID: ${GID:-1000}
+        command: sh -c "composer install && tail -f /dev/null"
         volumes:
             - .:/data
-            - ./vendor:/data/vendor

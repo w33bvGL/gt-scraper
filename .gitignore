@@ -4,4 +4,3 @@
 .phpunit.result.cache
 .phpstan.cache
 .env
-/.phpdoc
