@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace W33bvgl\GtxTranslate\Services;
 
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
@@ -64,9 +65,8 @@ class GoogleGtxTranslator implements TranslatorInterface
      */
     protected function request(string $text, string $sourceCode, string $targetCode): Response
     {
-        $pendingRequest = Http::withHeaders([
-            'User-Agent' => $this->getRandomUserAgent(),
-        ])->retry(3, 200, throw: false);
+        $pendingRequest = Http::withHeaders($this->buildHeaders($targetCode))
+            ->retry(3, $this->backoff(...), throw: false);
 
         if (! empty($this->config['proxy'])) {
             $pendingRequest = $pendingRequest->withOptions(['proxy' => $this->config['proxy']]);
@@ -83,6 +83,42 @@ class GoogleGtxTranslator implements TranslatorInterface
         } catch (ConnectionException $e) {
             throw new TranslationRequestException("Google GTX API is unreachable: {$e->getMessage()}", $e->getCode(), previous: $e);
         }
+    }
+
+    /**
+     * Headers that mirror what a real browser sends when translate.google.com
+     * makes this same call, instead of a bare Guzzle default request.
+     *
+     * @return array<string, string>
+     */
+    protected function buildHeaders(string $targetCode): array
+    {
+        return [
+            'User-Agent' => $this->getRandomUserAgent(),
+            'Accept' => '*/*',
+            'Accept-Language' => "{$targetCode},en;q=0.9",
+            'Accept-Encoding' => 'gzip, deflate, br',
+            'Referer' => 'https://translate.google.com/',
+            'Origin' => 'https://translate.google.com',
+        ];
+    }
+
+    /**
+     * Delay before a retry attempt. Honors Google's own "Retry-After" header
+     * when it throttles us (HTTP 429); otherwise falls back to jittered
+     * exponential backoff so retries don't hammer the endpoint in lockstep.
+     */
+    protected function backoff(int $attempt, \Throwable $exception): int
+    {
+        if ($exception instanceof RequestException && $exception->response->status() === 429) {
+            $retryAfter = $exception->response->header('Retry-After');
+
+            if (is_numeric($retryAfter)) {
+                return ((int) $retryAfter) * 1000;
+            }
+        }
+
+        return (int) (2 ** $attempt * 200) + random_int(0, 250);
     }
 
     /**
@@ -133,7 +169,7 @@ class GoogleGtxTranslator implements TranslatorInterface
     protected function getRandomUserAgent(): string
     {
         $agents = $this->config['user_agents'] ?? [
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
         ];
 
         return (string) $agents[array_rand($agents)];

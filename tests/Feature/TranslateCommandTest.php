@@ -7,16 +7,20 @@ declare(strict_types=1);
  */
 
 use Illuminate\Support\Facades\Http;
+use W33bvgl\GtxTranslate\Enums\Language;
 
 it('asks for the missing arguments interactively', function (): void {
     Http::fake([
         '*' => Http::response([[['Hello', 'Привет']]]),
     ]);
 
+    $allLanguages    = Language::values();
+    $targetLanguages = array_values(array_filter($allLanguages, fn (string $language): bool => $language !== 'auto'));
+
     $this->artisan('gtx:translate')
         ->expectsQuestion('What text would you like to translate?', 'Привет')
-        ->expectsChoice('Select source language', 'auto', ['auto', 'en', 'ru', 'hy', 'ja', 'zh-CN', 'zh-TW', 'fr', 'de', 'es'])
-        ->expectsChoice('Select target language', 'en', ['en', 'ru', 'hy', 'ja', 'zh-CN', 'zh-TW', 'fr', 'de', 'es'])
+        ->expectsChoice('Select source language', 'auto', $allLanguages)
+        ->expectsChoice('Select target language', 'en', $targetLanguages)
         ->assertExitCode(0);
 });
 

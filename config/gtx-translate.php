@@ -6,6 +6,8 @@ declare(strict_types=1);
  * Copyright @w33bvgl
  */
 
+use W33bvgl\GtxTranslate\Enums\Language;
+
 return [
     /*
     |----------------------------------------------------------------------
@@ -60,18 +62,12 @@ return [
     | Supported Languages
     |----------------------------------------------------------------------
     |
-    | A list of supported languages by the Google Translate Scraper,
-    | where the key is the language name and the value is the language code.
+    | The single source of truth for supported languages is the `Language`
+    | enum. This array is derived from it (code => label) so the list never
+    | drifts out of sync between the two.
     |
     */
-    'supported_languages' => [
-        'Armenian' => 'hy',
-        'Chinese (Traditional)' => 'zh-TW',
-        'Chinese (Simplified)' => 'zh-CN',
-        'Japanese' => 'ja',
-        'English' => 'en',
-        'Russian' => 'ru',
-    ],
+    'supported_languages' => Language::labels(),
 
     /*
     |----------------------------------------------------------------------
@@ -82,8 +78,11 @@ return [
     |
     */
     'user_agents' => [
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
-        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
-        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0',
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Safari/605.1.15',
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36 Edg/128.0.0.0',
     ],
 ];

@@ -14,8 +14,8 @@ services:
         build: .
         command: >
             sh -c "composer install &&
-                   composer tests &&
-                   composer pint &&
+                   composer test &&
+                   composer lint &&
                    composer analyse &&
                    tail -f /dev/null"
         volumes:
