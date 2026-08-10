@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+/*
+ * Copyright @w33bvgl
+ */
+
 namespace W33bvgl\GtxTranslate\Providers;
 
 use Illuminate\Support\ServiceProvider;
@@ -17,9 +21,7 @@ class GtxTranslateServiceProvider extends ServiceProvider
 
         $this->mergeConfigFrom($configPath, 'gtx-translate');
 
-        $this->app->singleton(TranslatorInterface::class, function ($app) {
-            return new GoogleGtxTranslator($app['config']->get('gtx-translate') ?? []);
-        });
+        $this->app->singleton(fn ($app): TranslatorInterface => new GoogleGtxTranslator($app['config']->get('gtx-translate') ?? []));
 
         $this->app->alias(TranslatorInterface::class, 'gtx-translate');
     }

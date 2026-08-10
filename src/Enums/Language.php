@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+/*
+ * Copyright @w33bvgl
+ */
+
 namespace W33bvgl\GtxTranslate\Enums;
 
 enum Language: string

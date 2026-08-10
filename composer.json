@@ -1,7 +1,7 @@
 {
     "name": "w33bvgl/laravel-gtx-translate",
-    "description": "Free Google Translate (GTX) API scraper for Laravel",
-    "license": "GPL-3.0-or-later",
+    "description": "Free Google Translate (GTX) API scraper for Laravel — no API key required.",
+    "version": "1.0.1",
     "type": "library",
     "keywords": [
         "laravel",
@@ -10,18 +10,11 @@
         "gtx",
         "scraper"
     ],
-    "autoload": {
-        "psr-4": {
-            "W33bvgl\\GtxTranslate\\": "src/"
-        }
-    },
-    "autoload-dev": {
-        "psr-4": {
-            "W33bvgl\\GtxTranslate\\Tests\\": "tests/",
-            "Workbench\\App\\": "workbench/app/",
-            "Workbench\\Database\\Factories\\": "workbench/database/factories/",
-            "Workbench\\Database\\Seeders\\": "workbench/database/seeders/"
-        }
+    "homepage": "https://github.com/w33bvGL/laravel-gtx-translate",
+    "license": "GPL-3.0-or-later",
+    "support": {
+        "issues": "https://github.com/w33bvGL/laravel-gtx-translate/issues",
+        "source": "https://github.com/w33bvGL/laravel-gtx-translate"
     },
     "authors": [
         {
@@ -31,65 +24,53 @@
     ],
     "require": {
         "php": "^8.2",
-        "spatie/laravel-package-tools": "^1.17",
-        "guzzlehttp/guzzle": "^7.9",
-        "psr/log": "^3.0",
-        "symfony/browser-kit": "^7.2",
-        "symfony/dom-crawler": "^7.2",
-        "symfony/http-client": "^7.2",
-        "php-webdriver/webdriver": "*"
+        "illuminate/console": "^11.0|^12.0|^13.0",
+        "illuminate/http": "^11.0|^12.0|^13.0",
+        "illuminate/support": "^11.0|^12.0|^13.0"
     },
     "require-dev": {
-        "phpunit/phpunit": "^9.6",
-        "phpstan/phpstan": "^2.1",
-        "orchestra/testbench": "^7.50",
-        "laravel/pint": "^1.19",
-        "monolog/monolog": "^2.10"
+        "driftingly/rector-laravel": "^2.0",
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.29",
+        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "pestphp/pest": "^4.0",
+        "rector/rector": "^2.0"
     },
-    "scripts": {
-        "post-autoload-dump": [
-            "@clear",
-            "@prepare",
-            "./vendor/bin/pint .",
-            "./vendor/bin/phpstan analyse --memory-limit=512M",
-            "./vendor/bin/phpunit tests"
-        ],
-        "pint": [
-            "./vendor/bin/pint ."
-        ],
-        "analyse": [
-            "./vendor/bin/phpstan analyse --configuration=.phpstan.neon --memory-limit=512M"
-        ],
-        "test": [
-            "./vendor/bin/phpunit tests"
-        ],
-        "clear": "@php vendor/bin/testbench package:purge-skeleton --ansi",
-        "prepare": "@php vendor/bin/testbench package:discover --ansi",
-        "build": "@php vendor/bin/testbench workbench:build --ansi",
-        "serve": [
-            "Composer\\Config::disableProcessTimeout",
-            "@build",
-            "@php vendor/bin/testbench serve --ansi"
-        ],
-        "lint": [
-            "@php vendor/bin/pint --ansi",
-            "@php vendor/bin/phpstan analyse --verbose --ansi"
-        ]
+    "autoload": {
+        "psr-4": {
+            "W33bvgl\\GtxTranslate\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "W33bvgl\\GtxTranslate\\Tests\\": "tests/"
+        }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "W33bvgl\\GtxTranslate\\GtxTranslateServiceProvider"
+                "W33bvgl\\GtxTranslate\\Providers\\GtxTranslateServiceProvider"
             ],
             "aliases": {
                 "Translate": "W33bvgl\\GtxTranslate\\Facades\\Translate"
             }
-        },
-        "funding": {
-            "github": [
-                "w33bvGL"
-            ]
         }
     },
-    "minimum-stability": "stable"
+    "scripts": {
+        "rector": ["rector process --dry-run"],
+        "rector:fix": ["rector process"],
+        "lint": ["pint --parallel"],
+        "lint:check": ["pint --parallel --test"],
+        "analyse": ["phpstan analyse --memory-limit=512M"],
+        "test": ["pest"],
+        "check": ["@rector:fix", "@lint", "@analyse", "@test"]
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    }
 }

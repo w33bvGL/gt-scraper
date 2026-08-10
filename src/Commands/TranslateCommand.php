@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+/*
+ * Copyright @w33bvgl
+ */
+
 namespace W33bvgl\GtxTranslate\Commands;
 
 use Illuminate\Console\Command;
@@ -42,7 +46,7 @@ class TranslateCommand extends Command
         if (! $to) {
             $to = $this->choice(
                 'Select target language',
-                array_filter($availableLanguages, fn ($l) => $l !== 'auto'),
+                array_values(array_filter($availableLanguages, fn (string $language): bool => $language !== 'auto')),
                 'en'
             );
         }
@@ -66,7 +70,7 @@ class TranslateCommand extends Command
             $this->newLine();
 
             return self::SUCCESS;
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->newLine();
             $this->components->error('Translation failed: '.$e->getMessage());
 

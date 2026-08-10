@@ -2,10 +2,16 @@
 
 declare(strict_types=1);
 
+/*
+ * Copyright @w33bvgl
+ */
+
 namespace W33bvgl\GtxTranslate\Services;
 
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
-use Random\RandomException;
+use Illuminate\Support\Sleep;
 use W33bvgl\GtxTranslate\Contracts\TranslatorInterface;
 use W33bvgl\GtxTranslate\DTO\TranslationResult;
 use W33bvgl\GtxTranslate\Enums\Language;
@@ -15,64 +21,31 @@ class GoogleGtxTranslator implements TranslatorInterface
 {
     protected string $baseUrl;
 
-    protected array $config;
-
-    public function __construct(array $config)
+    /**
+     * @param array<string, mixed> $config
+     */
+    public function __construct(protected array $config)
     {
-        $this->config  = $config;
-        $this->baseUrl = $config['hidden_api_base_url'] ?? 'https://translate.googleapis.com';
+        $this->baseUrl = (string) ($config['hidden_api_base_url'] ?? 'https://translate.googleapis.com');
     }
 
     /**
-     * @throws RandomException
      * @throws TranslationRequestException
      */
     public function translate(string $text, string|Language $target, string|Language $source = 'auto'): TranslationResult
     {
-        // 1. Приводим типы к строкам (String code)
         $targetCode = $target instanceof Language ? $target->value : $target;
         $sourceCode = $source instanceof Language ? $source->value : $source;
 
-        // 2. Валидация
         $this->validateInput($text, $targetCode);
+        $this->applyAntiBotDelay();
 
-        // 3. Задержка (Anti-bot)
-        if ($this->config['enable_delay'] ?? false) {
-            usleep(random_int(
-                (int) ($this->config['timeout_min'] ?? 500000),
-                (int) ($this->config['timeout_max'] ?? 1000000)
-            ));
-        }
+        $response = $this->request($text, $sourceCode, $targetCode);
 
-        $url = "{$this->baseUrl}/translate_a/single";
-
-        try {
-            $response = Http::withHeaders([
-                'User-Agent' => $this->getRandomUserAgent(),
-            ])
-                ->retry(2, 100)
-                ->get($url, [
-                    'client' => 'gtx',
-                    'sl' => $sourceCode, // ИСПОЛЬЗУЕМ КОД, А НЕ ОБЪЕКТ
-                    'tl' => $targetCode, // ИСПОЛЬЗУЕМ КОД, А НЕ ОБЪЕКТ
-                    'dt' => 't',
-                    'q' => $text,
-                ]);
-
-            if ($response->status() !== 200) {
-                throw new TranslationRequestException(
-                    "Google GTX API Error: {$response->status()}",
-                    $response->status()
-                );
-            }
-        } catch (\Exception $e) {
-            if ($e instanceof TranslationRequestException) {
-                throw $e;
-            }
-
+        if ($response->failed()) {
             throw new TranslationRequestException(
-                $e->getMessage(),
-                (int) $e->getCode()
+                "Google GTX API error: HTTP {$response->status()}",
+                $response->status(),
             );
         }
 
@@ -81,12 +54,41 @@ class GoogleGtxTranslator implements TranslatorInterface
         return new TranslationResult(
             originalText: $text,
             translatedText: $this->parseResponse($data),
-            sourceLanguage: $data[2] ?? $sourceCode,
+            sourceLanguage: is_array($data) ? (string) ($data[2] ?? $sourceCode) : $sourceCode,
             targetLanguage: $targetCode,
         );
     }
 
-    protected function parseResponse(?array $data): string
+    /**
+     * @throws TranslationRequestException
+     */
+    protected function request(string $text, string $sourceCode, string $targetCode): Response
+    {
+        $pendingRequest = Http::withHeaders([
+            'User-Agent' => $this->getRandomUserAgent(),
+        ])->retry(3, 200, throw: false);
+
+        if (! empty($this->config['proxy'])) {
+            $pendingRequest = $pendingRequest->withOptions(['proxy' => $this->config['proxy']]);
+        }
+
+        try {
+            return $pendingRequest->get("{$this->baseUrl}/translate_a/single", [
+                'client' => 'gtx',
+                'sl' => $sourceCode,
+                'tl' => $targetCode,
+                'dt' => 't',
+                'q' => $text,
+            ]);
+        } catch (ConnectionException $e) {
+            throw new TranslationRequestException("Google GTX API is unreachable: {$e->getMessage()}", $e->getCode(), previous: $e);
+        }
+    }
+
+    /**
+     * @param mixed $data
+     */
+    protected function parseResponse($data): string
     {
         $translatedText = '';
 
@@ -106,14 +108,26 @@ class GoogleGtxTranslator implements TranslatorInterface
      */
     protected function validateInput(string $text, string $target): void
     {
-        if (empty(trim($text))) {
-            throw new TranslationRequestException('Text to translate cannot be empty.');
+        throw_if(trim($text) === '', TranslationRequestException::class, 'Text to translate cannot be empty.');
+
+        $maxLength = (int) ($this->config['text_max_length'] ?? 5000);
+        throw_if(mb_strlen($text) > $maxLength, TranslationRequestException::class, "Text length exceeds limit of {$maxLength}.");
+    }
+
+    /**
+     * Google throttles requests that look scripted; a small randomized pause
+     * between calls keeps this package usable without tripping that.
+     */
+    protected function applyAntiBotDelay(): void
+    {
+        if (! ($this->config['enable_delay'] ?? false)) {
+            return;
         }
 
-        $maxLength = $this->config['text_max_length'] ?? 5000;
-        if (mb_strlen($text) > $maxLength) {
-            throw new TranslationRequestException("Text length exceeds limit of {$maxLength}.");
-        }
+        $min = (int) ($this->config['timeout_min'] ?? 1000000);
+        $max = (int) ($this->config['timeout_max'] ?? 5000000);
+
+        Sleep::usleep(random_int(min($min, $max), max($min, $max)));
     }
 
     protected function getRandomUserAgent(): string

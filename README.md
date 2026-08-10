@@ -1,142 +1,205 @@
-# Laravel GTX Translate
+<div align="center">
 
-Laravel GTX Translate — вспомогательный Laravel-пакет для перевода текстовых строк
-с использованием публичного веб-интерфейса Google Translate (GTX).
+# w33bvgl/laravel-gtx-translate
 
-Пакет предназначен для базовых сценариев перевода текста и не является официальным
-клиентом Google Cloud Translation API. Он не требует API-ключей и не предоставляет
-гарантий стабильности или доступности сервиса.
+</div>
 
------------------------------------------------------------------------
+<div align="center">
 
-## Назначение пакета
+  <a href="https://github.com/w33bvGL/laravel-gtx-translate/actions/workflows/ci.yml">
+    <img src="https://github.com/w33bvGL/laravel-gtx-translate/actions/workflows/ci.yml/badge.svg" alt="CI"/>
+  </a>
+  <img src="https://img.shields.io/badge/PHP-8.2%2B-777bb4?style=flat-square&logo=php&logoColor=white" alt="PHP 8.2+"/>
+  <img src="https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-ff2d20?style=flat-square&logo=laravel&logoColor=white" alt="Laravel 11 | 12 | 13"/>
+  <img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="GPL-3.0"/>
 
-Пакет может использоваться в следующих сценариях:
+</div>
 
-- перевод интерфейсных строк
-- перевод пользовательского текстового ввода
-- локализация вспомогательного контента
-- административные панели
-- внутренние инструменты и утилиты
+<p align="center">
+  <b>Free Google Translate (GTX) API client for Laravel — no API key required.</b><br/>
+  Talks to the same unofficial endpoint the public Google Translate web page uses,
+  so you get quick text translation without a Cloud Translation API key or billing account.
+</p>
 
-Основная цель пакета — предоставить простой механизм перевода текста
-без сложной конфигурации и зависимости от платных API.
+<p align="center">
+  🇬🇧 English · <a href="README.ru.md">🇷🇺 Русский</a>
+</p>
 
------------------------------------------------------------------------
+---
 
-## Ограничения
+## Table of contents
 
-Пакет не рекомендуется использовать для:
+- [Highlights](#highlights)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Language reference](#language-reference)
+- [Artisan command](#artisan-command)
+- [Configuration](#configuration)
+- [Error handling](#error-handling)
+- [Limitations](#limitations)
+- [Testing](#testing)
+- [Development](#development)
 
-- массовых или параллельных переводов больших объёмов данных
-- систем с высокой степенью ответственности
-- коммерческих сервисов, требующих SLA
-- сценариев, где критична стабильность и предсказуемость API
+---
 
-Используемый механизм перевода не является официальным API и может быть
-изменён или полностью недоступен в любой момент по инициативе стороннего сервиса.
+## Highlights
 
------------------------------------------------------------------------
+- **No API key, no billing account** — talks to Google's public GTX endpoint
+  (`translate.googleapis.com`), the same one the Google Translate web page uses.
+- **Typed result** — `translate()` returns a `TranslationResult` DTO
+  (`originalText`, `translatedText`, `sourceLanguage`, `targetLanguage`), not a
+  raw array.
+- **Language enum** — common language codes are available as a `Language`
+  backed enum, with plain strings still accepted.
+- **Optional anti-bot delay** — a randomized pause between requests can be
+  turned on to reduce the chance of being rate-limited.
+- **Optional proxy** — route requests through a proxy via config or `.env`.
+- **Facade, contract, and container binding** — resolve
+  `W33bvgl\GtxTranslate\Contracts\TranslatorInterface` however fits your app.
 
-## Установка
+## Installation
 
-Установка осуществляется через Composer:
 ```bash
 composer require w33bvgl/laravel-gtx-translate
 ```
 
-После установки необходимо опубликовать конфигурационный файл:
+Publish the config file:
+
 ```bash
 php artisan vendor:publish --tag="gtx-translate-config"
 ```
 
-## Использование
+## Usage
 
-### Использование через Facade
-
-Наиболее простой способ использования пакета — через Facade:
+### Via the facade
 
 ```php
 use W33bvgl\GtxTranslate\Facades\Translate;
 
-$result = Translate::target('ru')
-    ->translate('Hello world');
+$result = Translate::translate('Hello world', target: 'ru');
+
+$result->translatedText;   // 'Привет, мир'
+$result->sourceLanguage;   // 'en'
+$result->targetLanguage;   // 'ru'
 ```
-Метод возвращает объект результата перевода.
-Структура результата не считается частью стабильного публичного API
-и может изменяться между версиями пакета.
 
------------------------------------------------------------------------
+`translate()` accepts either language strings or `Language` enum cases, and
+`source` defaults to `'auto'`:
 
-### Пример использования в Laravel Controller
-
-Рекомендуемый способ интеграции — через контроллер:
 ```php
-<?php
-
-namespace App\Http\Controllers;
-
-use Illuminate\Http\Request;
+use W33bvgl\GtxTranslate\Enums\Language;
 use W33bvgl\GtxTranslate\Facades\Translate;
 
-class TranslateController extends Controller
+Translate::translate('Bonjour', target: Language::English, source: Language::French);
+```
+
+### Via the contract
+
+```php
+use W33bvgl\GtxTranslate\Contracts\TranslatorInterface;
+
+class TranslateController
 {
-    public function translate(Request $request)
+    public function __invoke(Request $request, TranslatorInterface $translator)
     {
-        $text = (string) $request->input('text');
+        $result = $translator->translate(
+            (string) $request->input('text'),
+            target: 'ru',
+        );
 
-        $result = Translate::target('ru')->translate($text);
-
-        return response()->json([
-            'original' => $text,
-            'translated' => $result->translatedText ?? null,
-        ]);
+        return response()->json($result->toArray());
     }
 }
 ```
------------------------------------------------------------------------
 
-## Использование через CLI
+The DTO's shape is not covered by semantic versioning yet and may gain fields
+between minor releases.
 
-Пакет предоставляет Artisan-команду:
+## Language reference
+
+`W33bvgl\GtxTranslate\Enums\Language` ships the languages this package has been
+tested against: `Auto`, `English`, `Russian`, `Armenian`, `Japanese`,
+`ChineseSimplified`, `ChineseTraditional`, `French`, `German`, `Spanish`. Any
+other Google-supported language code works too — just pass the string
+directly instead of an enum case.
+
+## Artisan command
+
+An interactive command is included for manual testing:
+
 ```bash
-php artisan gtx:translate
+php artisan gtx:translate "Hello world" --to=ru --from=en
 ```
 
-Команда предназначена исключительно для:
+Running it without arguments prompts for the text and languages
+interactively. It is meant for local debugging, not for scripting production
+translation jobs — call the facade or contract for that.
 
-- проверки конфигурации
-- локальной отладки
-- ручного тестирования
+## Configuration
 
-CLI-интерфейс не предназначен для автоматизации массовых операций
-или использования в production-процессах.
+`config/gtx-translate.php`:
 
------------------------------------------------------------------------
+| Key                    | Env variable                                  | Default                              | Description                                              |
+|-------------------------|------------------------------------------------|---------------------------------------|------------------------------------------------------------|
+| `hidden_api_base_url`   | `GOOGLE_TRANSLATE_SCRAPER_HIDDEN_API_BASE_URL`  | `https://translate.googleapis.com`    | Base URL of the GTX endpoint.                              |
+| `enable_delay`          | `GOOGLE_TRANSLATE_SCRAPER_ENABLE_DELAY`         | `false`                               | Randomized pause before each request.                      |
+| `timeout_min`           | `GOOGLE_TRANSLATE_SCRAPER_TIMEOUT_MIN`          | `1000000` (1s)                        | Lower bound of the delay, in microseconds.                  |
+| `timeout_max`           | `GOOGLE_TRANSLATE_SCRAPER_TIMEOUT_MAX`          | `5000000` (5s)                        | Upper bound of the delay, in microseconds.                  |
+| `proxy`                 | `GOOGLE_TRANSLATE_SCRAPER_PROXY`                | `null`                                | Proxy URL requests are routed through, e.g. `http://user:pass@host:port`. |
+| `text_max_length`       | `GOOGLE_TRANSLATE_SCRAPER_TEXT_MAX_LENGTH`      | `4000`                                | Requests with longer text throw a `TranslationRequestException`. |
+| `supported_languages`   | —                                                | see config file                       | Human-readable label → code map, handy for building select inputs. |
+| `user_agents`           | —                                                | see config file                       | Pool of `User-Agent` headers rotated between requests.       |
 
-## Тестирование
+## Error handling
 
-Для запуска тестов используйте:
+Every failure — validation, an HTTP error status from Google, or a network
+failure — is raised as `W33bvgl\GtxTranslate\Exceptions\TranslationRequestException`
+(a `GtxException`), so a single `catch` is enough:
+
+```php
+use W33bvgl\GtxTranslate\Exceptions\TranslationRequestException;
+
+try {
+    $result = Translate::translate($text, target: 'ru');
+} catch (TranslationRequestException $e) {
+    // empty/too-long input, a non-2xx response (after 3 automatic retries),
+    // or the endpoint being unreachable.
+}
+```
+
+## Limitations
+
+This package talks to an **unofficial, undocumented** Google endpoint — the
+same one `translate.google.com` uses internally. It is not the Google Cloud
+Translation API, requires no credentials, and comes with no uptime or rate
+guarantees. Do not use it for:
+
+- bulk or highly parallel translation of large volumes of text,
+- systems that need an SLA or predictable availability,
+- anything where a change or block on Google's side would be a serious
+  incident rather than a nuisance.
+
+For those cases, use the official Cloud Translation API instead.
+
+## Testing
+
 ```bash
 composer test
 ```
 
-Пакет совместим с orchestra/testbench и может тестироваться
-в изолированном Laravel-окружении.
+Tests run against [Orchestra Testbench](https://github.com/orchestral/testbench)
+with [Pest](https://pestphp.com), so no real network calls or Laravel
+application are required.
 
------------------------------------------------------------------------
+## Development
 
-## Ответственность
+```bash
+composer check
+```
 
-Использование пакета осуществляется на усмотрение разработчика.
+Runs, in order: Rector (auto-fix), Pint (auto-fix), PHPStan/Larastan, and the
+test suite — the same checks CI runs on every pull request.
 
-Автор пакета не несёт ответственности за:
+---
 
-- недоступность сервиса перевода
-- изменение поведения стороннего сервиса
-- блокировки или ограничения со стороны Google
-- любые прямые или косвенные последствия использования
-
------------------------------------------------------------------------
-
-Author: w33bvgl
+Author: [w33bvgl](https://github.com/w33bvGL)

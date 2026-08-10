@@ -2,45 +2,44 @@
 
 declare(strict_types=1);
 
-return [
-    /*
-    |----------------------------------------------------------------------
-    | Base URL
-    |----------------------------------------------------------------------
-    |
-    | The base URL for accessing the main resource (Google Translate).
-    |
-    */
-    'base_url' => env('GOOGLE_TRANSLATE_SCRAPER_BASE_URL', 'https://translate.google.com'),
+/*
+ * Copyright @w33bvgl
+ */
 
+return [
     /*
     |----------------------------------------------------------------------
     | Hidden API Base URL
     |----------------------------------------------------------------------
     |
-    | The base URL for the hidden Google Translate API v1 endpoint.
+    | The base URL for the unofficial Google Translate (GTX) endpoint that
+    | this package talks to. There is no need to change this unless Google
+    | moves the endpoint or you are routing through your own mirror.
     |
     */
     'hidden_api_base_url' => env('GOOGLE_TRANSLATE_SCRAPER_HIDDEN_API_BASE_URL', 'https://translate.googleapis.com'),
 
     /*
     |----------------------------------------------------------------------
-    | Request Timeout (Min and Max)
+    | Anti-Bot Delay
     |----------------------------------------------------------------------
     |
-    | The minimum and maximum timeout values for requests. A random value
-    | will be selected within the specified range.
+    | When enabled, a randomized pause (between "timeout_min" and
+    | "timeout_max", in microseconds) is added before every request to
+    | reduce the chance of being rate-limited or blocked.
     |
     */
+    'enable_delay' => env('GOOGLE_TRANSLATE_SCRAPER_ENABLE_DELAY', false),
     'timeout_min' => env('GOOGLE_TRANSLATE_SCRAPER_TIMEOUT_MIN', 1000000),
     'timeout_max' => env('GOOGLE_TRANSLATE_SCRAPER_TIMEOUT_MAX', 5000000),
 
     /*
     |----------------------------------------------------------------------
-    | Proxy Settings
+    | Proxy
     |----------------------------------------------------------------------
     |
-    | If you're using proxies for scraping, you can set them here.
+    | An optional proxy URL (e.g. "http://user:pass@host:port") to route
+    | translation requests through.
     |
     */
     'proxy' => env('GOOGLE_TRANSLATE_SCRAPER_PROXY', null),
