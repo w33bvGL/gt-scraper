@@ -70,7 +70,7 @@
 ```bash
 composer config repositories.anidzen-packages composer https://gitlab.com/api/v4/group/139725029/-/packages/composer/packages.json
 composer config gitlab-token.gitlab.com <ձեր-gitlab-token-ը>
-composer require w33bvgl/laravel-gtx-translate
+composer require anidzen/laravel-gtx-translate
 ```
 
 `<ձեր-gitlab-token-ը>` — GitLab-ի անձնական access token՝ `api` scope-ով, կամ

@@ -6,6 +6,15 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-08-14
+
+### Changed
+
+- **Breaking:** renamed the package from `w33bvgl/laravel-gtx-translate` to
+  `anidzen/laravel-gtx-translate` — update your `composer.json` require line.
+
+## [1.0.1]
+
 ### Changed
 
 - Switched to the hidden GTX endpoint (`translate.googleapis.com`) instead

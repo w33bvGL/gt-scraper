@@ -69,7 +69,7 @@
 ```bash
 composer config repositories.anidzen-packages composer https://gitlab.com/api/v4/group/139725029/-/packages/composer/packages.json
 composer config gitlab-token.gitlab.com <ваш-gitlab-токен>
-composer require w33bvgl/laravel-gtx-translate
+composer require anidzen/laravel-gtx-translate
 ```
 
 `<ваш-gitlab-токен>` — персональный токен доступа GitLab со скоупом `api`, либо

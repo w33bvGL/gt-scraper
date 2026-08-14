@@ -66,7 +66,7 @@ not Packagist. Point Composer at the group registry and authenticate before requ
 ```bash
 composer config repositories.anidzen-packages composer https://gitlab.com/api/v4/group/139725029/-/packages/composer/packages.json
 composer config gitlab-token.gitlab.com <your-gitlab-token>
-composer require w33bvgl/laravel-gtx-translate
+composer require anidzen/laravel-gtx-translate
 ```
 
 `<your-gitlab-token>` is a GitLab personal access token with the `api` scope, or a
