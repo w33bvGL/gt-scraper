@@ -6,7 +6,7 @@ stages:
 variables:
   COMPOSER_ALLOW_SUPERUSER: "1"
   COMPOSER_NO_INTERACTION: "1"
-  PHP_VERSION: "8.4"
+  PHP_VERSION: "8.5"
 
 workflow:
   rules:
@@ -52,7 +52,7 @@ test:
   stage: verify
   parallel:
     matrix:
-      - PHP_VERSION: ["8.2", "8.3", "8.4"]
+      - PHP_VERSION: ["8.4", "8.5"]
   script:
     - composer test
 
@@ -69,8 +69,7 @@ tag_release:
   before_script:
     - apt-get update -qq && apt-get install -qq -y git > /dev/null
   script:
-    - VERSION=$(php -r "echo json_decode(file_get_contents('composer.json'))->version;")
-    - TAG="v${VERSION}"
+    - TAG=$(php -r "echo json_decode(file_get_contents('composer.json'))->version;")
     - |
       if git ls-remote --tags origin | grep -q "refs/tags/${TAG}$"; then
         echo "Tag ${TAG} already exists, nothing to release."
