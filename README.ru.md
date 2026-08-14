@@ -1,7 +1,8 @@
 <div align="center">
-
-# w33bvgl/laravel-gtx-translate
-
+  <img src="https://gitlab.com/anidzen/design-assets/-/raw/main/anidzen/TRANSPARENT_WHITE_RING.png" height="144px">
+  <h1>
+    Laravel GTX Translate
+  </h1>
 </div>
 
 <div align="center">
@@ -9,22 +10,22 @@
   <a href="https://gitlab.com/anidzen/packages/laravel-gtx-translate/-/commits/main">
     <img src="https://gitlab.com/anidzen/packages/laravel-gtx-translate/badges/main/pipeline.svg" alt="pipeline status"/>
   </a>
-  <img src="https://img.shields.io/badge/PHP-8.2%2B-777bb4?style=flat-square&logo=php&logoColor=white" alt="PHP 8.2+"/>
+  <img src="https://img.shields.io/badge/PHP-8.4%2B-777bb4?style=flat-square&logo=php&logoColor=white" alt="PHP 8.4+"/>
   <img src="https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-ff2d20?style=flat-square&logo=laravel&logoColor=white" alt="Laravel 11 | 12 | 13"/>
-  <img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="GPL-3.0"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-lightgrey?style=flat-square" alt="License"/>
 
 </div>
 
-<p align="center">
+<div align="center">
   <b>Бесплатный клиент Google Translate (GTX) для Laravel — без API-ключа.</b><br/>
   Пакет обращается к тому же неофициальному эндпоинту, который использует
   публичная веб-версия Google Translate, поэтому перевод текста работает
   без ключа Cloud Translation API и без биллинг-аккаунта.
-</p>
+</div>
 
-<p align="center">
+<div align="center">
   <a href="README.md">🇬🇧 English</a> · 🇷🇺 Русский
-</p>
+</div>
 
 ---
 
@@ -213,4 +214,7 @@ composer check
 
 ---
 
-Автор: [w33bvgl](https://github.com/w33bvGL)
+<div align="center">
+  <sub>© 2024 - 2026 Anidzen Labs — Innovation through simplicity.</sub><br/>
+  <sub>Built by <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
+</div>
