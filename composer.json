@@ -10,11 +10,11 @@
         "gtx",
         "scraper"
     ],
-    "homepage": "https://github.com/w33bvGL/laravel-gtx-translate",
+    "homepage": "https://gitlab.com/anidzen/packages/laravel-gtx-translate",
     "license": "GPL-3.0-or-later",
     "support": {
-        "issues": "https://github.com/w33bvGL/laravel-gtx-translate/issues",
-        "source": "https://github.com/w33bvGL/laravel-gtx-translate"
+        "issues": "https://gitlab.com/anidzen/packages/laravel-gtx-translate/-/issues",
+        "source": "https://gitlab.com/anidzen/packages/laravel-gtx-translate"
     },
     "authors": [
         {

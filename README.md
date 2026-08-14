@@ -6,8 +6,8 @@
 
 <div align="center">
 
-  <a href="https://github.com/w33bvGL/laravel-gtx-translate/actions/workflows/ci.yml">
-    <img src="https://github.com/w33bvGL/laravel-gtx-translate/actions/workflows/ci.yml/badge.svg" alt="CI"/>
+  <a href="https://gitlab.com/anidzen/packages/laravel-gtx-translate/-/commits/main">
+    <img src="https://gitlab.com/anidzen/packages/laravel-gtx-translate/badges/main/pipeline.svg" alt="pipeline status"/>
   </a>
   <img src="https://img.shields.io/badge/PHP-8.2%2B-777bb4?style=flat-square&logo=php&logoColor=white" alt="PHP 8.2+"/>
   <img src="https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-ff2d20?style=flat-square&logo=laravel&logoColor=white" alt="Laravel 11 | 12 | 13"/>
@@ -59,9 +59,17 @@
 
 ## Installation
 
+The package is published to the [Anidzen GitLab package registry](https://gitlab.com/anidzen/packages),
+not Packagist. Point Composer at the group registry and authenticate before requiring it:
+
 ```bash
+composer config repositories.anidzen-packages composer https://gitlab.com/api/v4/group/139725029/-/packages/composer/packages.json
+composer config gitlab-token.gitlab.com <your-gitlab-token>
 composer require w33bvgl/laravel-gtx-translate
 ```
+
+`<your-gitlab-token>` is a GitLab personal access token with the `api` scope, or a
+deploy token with `read_package_registry`.
 
 Publish the config file:
 

@@ -6,8 +6,8 @@
 
 <div align="center">
 
-  <a href="https://github.com/w33bvGL/laravel-gtx-translate/actions/workflows/ci.yml">
-    <img src="https://github.com/w33bvGL/laravel-gtx-translate/actions/workflows/ci.yml/badge.svg" alt="CI"/>
+  <a href="https://gitlab.com/anidzen/packages/laravel-gtx-translate/-/commits/main">
+    <img src="https://gitlab.com/anidzen/packages/laravel-gtx-translate/badges/main/pipeline.svg" alt="pipeline status"/>
   </a>
   <img src="https://img.shields.io/badge/PHP-8.2%2B-777bb4?style=flat-square&logo=php&logoColor=white" alt="PHP 8.2+"/>
   <img src="https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-ff2d20?style=flat-square&logo=laravel&logoColor=white" alt="Laravel 11 | 12 | 13"/>
@@ -62,9 +62,17 @@
 
 ## Установка
 
+Пакет публикуется в [реестре пакетов GitLab-группы Anidzen](https://gitlab.com/anidzen/packages),
+а не на Packagist. Перед установкой добавьте групповой реестр в Composer и авторизуйтесь:
+
 ```bash
+composer config repositories.anidzen-packages composer https://gitlab.com/api/v4/group/139725029/-/packages/composer/packages.json
+composer config gitlab-token.gitlab.com <ваш-gitlab-токен>
 composer require w33bvgl/laravel-gtx-translate
 ```
+
+`<ваш-gitlab-токен>` — персональный токен доступа GitLab со скоупом `api`, либо
+deploy-токен со скоупом `read_package_registry`.
 
 Опубликуйте конфиг:
 
