@@ -24,7 +24,7 @@
 </div>
 
 <div align="center">
-  <a href="README.md">🇬🇧 English</a> · 🇷🇺 Русский
+  <a href="README.md">🇬🇧 English</a> · 🇷🇺 Русский · <a href="README.hy.md">🇦🇲 Հայերեն</a>
 </div>
 
 ---
