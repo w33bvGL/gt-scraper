@@ -11,7 +11,7 @@
     <img src="https://gitlab.com/anidzen/packages/laravel-gtx-translate/badges/main/pipeline.svg" alt="pipeline status"/>
   </a>
   <img src="https://img.shields.io/badge/PHP-8.4%2B-777bb4?style=flat-square&logo=php&logoColor=white" alt="PHP 8.4+"/>
-  <img src="https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-ff2d20?style=flat-square&logo=laravel&logoColor=white" alt="Laravel 11 | 12 | 13"/>
+  <img src="https://img.shields.io/badge/Laravel-13-ff2d20?style=flat-square&logo=laravel&logoColor=white" alt="Laravel 13"/>
   <img src="https://img.shields.io/badge/License-GPL--3.0-lightgrey?style=flat-square" alt="License"/>
 
 </div>

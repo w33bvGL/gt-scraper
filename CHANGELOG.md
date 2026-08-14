@@ -13,6 +13,11 @@ uses [Semantic Versioning](https://semver.org/).
 - Expanded the `Language` enum to the full set of Google-supported language
   codes.
 
+### Removed
+
+- **Breaking:** dropped support for Laravel 11 and 12 — only Laravel 13 is
+  supported now.
+
 ## [1.0.0] - 2026-01-19
 
 ### Added
